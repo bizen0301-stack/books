@@ -104,7 +104,7 @@
     const mediaBadgeHTML = b.media ? `<span class="media-badge">🎬 ${b.media}</span>` : '';
     const moods = getMoodsForBook(b);
     const moodBadgeHTML = moods.length ? `<span class="mood-badge">#${moods[0]}</span>` : '';
-    const audibleButtonHTML = b.audible ? `<a class="btn-link btn-audible" href="${getAmazonAudibleLink(b)}" target="_blank" rel="noopener">🎧 Audible版</a>` : '';
+    const audibleButtonHTML = b.audible ? `<a class="btn-link btn-audible" href="${getAmazonAudibleLink(b)}" target="_blank" rel="sponsored noopener">🎧 Audible版</a>` : '';
 
     const finalCoverUrl = coverUrlFor(b);
     const coverHTML = finalCoverUrl ? `<img src="${finalCoverUrl}" alt="${b.title}" loading="lazy">` : '';
@@ -142,12 +142,12 @@
   </div>
   <div class="card-foot">
     <div class="btn-group-main">
-      <a class="btn-link btn-kindle" href="${getAmazonKindleLink(b)}" target="_blank" rel="noopener">📱 Kindle版</a>
-      <a class="btn-link btn-rakuten" href="${getRakutenLink(b.title, b.author, b)}" target="_blank" rel="noopener">🔴 楽天ブックス</a>
+      <a class="btn-link btn-kindle" href="${getAmazonKindleLink(b)}" target="_blank" rel="sponsored noopener">📱 Kindle版</a>
+      <a class="btn-link btn-rakuten" href="${getRakutenLink(b.title, b.author, b)}" target="_blank" rel="sponsored noopener">🔴 楽天ブックス</a>
     </div>
     <div class="btn-group-sub">
       ${audibleButtonHTML}
-      <a class="btn-link btn-paper" href="${getAmazonPaperLink(b)}" target="_blank" rel="noopener">📖 紙の本</a>
+      <a class="btn-link btn-paper" href="${getAmazonPaperLink(b)}" target="_blank" rel="sponsored noopener">📖 紙の本</a>
     </div>
   </div>
 </article>`;

@@ -434,3 +434,20 @@ body{overflow-anchor:none;}
 .nom-table td.nom-links{white-space:nowrap;}
 .nom-links a{display:block;color:var(--red);font-weight:700;text-decoration:underline;font-size:12.5px;line-height:2;}
 .book-section h3.nom-year{font-size:14px;margin:1.2rem 0 .4rem;color:var(--ink);}
+
+/* 賞のまとめページの購入ボタンと、複数の賞に選ばれた作品（2026-12-24） */
+.hub-h2{font-family:'Noto Serif JP',serif;font-size:1.25rem;margin-bottom:1rem}
+.hub-btns{margin:0 0 .8rem}
+.multi-lead{font-size:13px;color:var(--ink-2);line-height:1.9;margin:.2rem 0 1.1rem;max-width:860px}
+.multi-lead a{color:var(--red);font-weight:700;text-decoration:none}
+.multi-strip{max-width:1140px;margin:1.6rem auto 1.4rem;padding:0 1.5rem}
+.multi-strip h2{font-family:'Noto Serif JP',serif;font-size:1.15rem}
+.multi-strip h2 span{font-size:12px;color:var(--gold)}
+.multi-strip>p{font-size:12.5px;color:var(--ink-2);line-height:1.8;margin:.2rem 0 .9rem}
+.multi-row{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px}
+.multi-row a{flex:0 0 118px;text-decoration:none;color:var(--ink)}
+.multi-row .hs-img{width:118px;height:170px}
+.multi-row .hs-a{line-height:1.5;margin-top:3px}
+.multi-a{display:block;font-size:10.5px;color:var(--ink-3)}
+.multi-ph{display:flex;align-items:center;justify-content:center;height:100%;padding:8px;font-family:'Noto Serif JP',serif;font-size:12px;font-weight:700;text-align:center}
+@media(max-width:640px){.multi-strip{padding:0 1rem}}

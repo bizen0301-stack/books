@@ -165,7 +165,7 @@ function nomineeTableHTML(key, year, ctx) {
     const b = { title: n.title, author: n.author };
     const pg = nomPageFor(key, n.title, ctx.ROOT);
     return '<tr><td class="nom-rank">' + n.rank + '位</td><td><span class="nom-title">' + (pg ? '<a href="' + pg + '">' + esc(n.title) + '</a>' : esc(n.title)) + '</span><br><span class="nom-author">' + esc(n.author) + '</span>' + (notes.length ? '<br><span class="nom-note">' + notes.join('／') + '</span>' : '') + '</td>'
-      + '<td class="nom-links"><a href="' + R.getAmazonKindleLink(b) + '" target="_blank" rel="noopener">Kindle</a><a href="' + R.getRakutenLink(n.title, n.author, null) + '" target="_blank" rel="noopener">楽天</a></td></tr>';
+      + '<td class="nom-links"><a href="' + R.getAmazonKindleLink(b) + '" target="_blank" rel="sponsored noopener">Kindle</a><a href="' + R.getRakutenLink(n.title, n.author, null) + '" target="_blank" rel="sponsored noopener">楽天</a></td></tr>';
   }).join('');
   const src = year === 2026 && A.nominees.source2026 ? A.nominees.source2026 : A.source;
   return '<section class="book-section" id="nominees"><h2>' + A.name + year + ' ノミネート作（大賞のほか' + noms.length + '作）</h2>'
@@ -322,6 +322,19 @@ ${A.blog ? '<div class="blog-crosslink">📖 ブログ「あの空の下」に�
 }
 
 // 賞の受賞作1件のカード。一覧ページとジャンルページで共用する
+// 購入ボタン（受賞作カードと、賞のまとめページの最新受賞作で共用）
+function buyBtnsHTML(w, R) {
+  const buy = {
+    title: w.title, author: w.author,
+    kindleAsin: w.kindleAsin, amazonAsin: w.amazonAsin,
+  };
+  return [
+    w.kindleAsin ? `<a class="btn-link btn-kindle" href="${R.getAmazonKindleLink(buy)}" target="_blank" rel="sponsored noopener">📱 Kindle版</a>` : '',
+    `<a class="btn-link btn-paper" href="${R.getAmazonPaperLink(buy)}" target="_blank" rel="sponsored noopener">📖 ${w.amazonAsin ? '紙の本' : 'Amazonで探す'}</a>`,
+    `<a class="btn-link btn-rakuten" href="${R.getRakutenLink(w.title, w.author, null)}" target="_blank" rel="sponsored noopener">🔴 楽天ブックス</a>`,
+  ].join('');
+}
+
 function awardCardHTML(w, key, ctx) {
 const A = AWARDS[key];
 const { esc, R, BOOKS, hasBookPage, bookPageUrl } = ctx;
@@ -329,15 +342,7 @@ const honya = x => x.honya ? BOOKS.find(b => b.year === x.honya.year && b.rank =
 const honyaLabel = b => b.rank === 1 ? `${b.year}年本屋大賞 大賞` : `${b.year}年本屋大賞 ${b.rank}位`;
 const honyaHref = b => hasBookPage(b) ? bookPageUrl(b) : `/year/${b.year}/#r${b.rank}`;
   const hb = honya(w);
-  const buy = {
-    title: w.title, author: w.author,
-    kindleAsin: w.kindleAsin, amazonAsin: w.amazonAsin,
-  };
-  const btns = [
-    w.kindleAsin ? `<a class="btn-link btn-kindle" href="${R.getAmazonKindleLink(buy)}" target="_blank" rel="noopener">📱 Kindle版</a>` : '',
-    `<a class="btn-link btn-paper" href="${R.getAmazonPaperLink(buy)}" target="_blank" rel="noopener">📖 ${w.amazonAsin ? '紙の本' : 'Amazonで探す'}</a>`,
-    `<a class="btn-link btn-rakuten" href="${R.getRakutenLink(w.title, w.author, null)}" target="_blank" rel="noopener">🔴 楽天ブックス</a>`,
-  ].join('');
+  const btns = buyBtnsHTML(w, R);
   // 本屋大賞のカード（render.js の cardHTML）と同じ作り。書影が無いときは同じ書名・著者のプレースホルダーを出す
   const img = w.coverImg ? `<img src="${esc(w.coverImg)}" alt="『${esc(w.title)}』の表紙" loading="lazy">` : '';
   const h = w.half.match(/^(\d{4})(上|下)$/);
@@ -397,10 +402,10 @@ function buildWorkPage(key, w, list, ctx) {
   const crumbs = [{ label: 'ホーム', url: '/' }].concat(A.group ? [{ label: GROUPS[A.group].name, url: '/' + A.group + '/' }] : [], [{ label: A.name + ' 歴代受賞作', url: '/' + key + '/' }, { label: w.title, url }]);
   const buy = { title: w.title, author: w.author, kindleAsin: w.kindleAsin, amazonAsin: w.amazonAsin, audibleAsin: meta.audibleAsin, audible: !!meta.audibleAsin };
   const btns = '<div class="buy-buttons">'
-    + (w.kindleAsin ? '<a class="btn-link btn-kindle" href="' + R.getAmazonKindleLink(buy) + '" target="_blank" rel="noopener">📱 Kindle版</a>' : '')
-    + '<a class="btn-link btn-rakuten" href="' + R.getRakutenLink(w.title, w.author, null) + '" target="_blank" rel="noopener">🔴 楽天ブックス</a>'
-    + (meta.audibleAsin ? '<a class="btn-link btn-audible" href="' + R.getAmazonAudibleLink(buy) + '" target="_blank" rel="noopener">🎧 Audible版</a>' : '')
-    + '<a class="btn-link btn-paper" href="' + R.getAmazonPaperLink(buy) + '" target="_blank" rel="noopener">📖 ' + (w.amazonAsin ? '紙の本' : 'Amazonで探す') + '</a>'
+    + (w.kindleAsin ? '<a class="btn-link btn-kindle" href="' + R.getAmazonKindleLink(buy) + '" target="_blank" rel="sponsored noopener">📱 Kindle版</a>' : '')
+    + '<a class="btn-link btn-rakuten" href="' + R.getRakutenLink(w.title, w.author, null) + '" target="_blank" rel="sponsored noopener">🔴 楽天ブックス</a>'
+    + (meta.audibleAsin ? '<a class="btn-link btn-audible" href="' + R.getAmazonAudibleLink(buy) + '" target="_blank" rel="sponsored noopener">🎧 Audible版</a>' : '')
+    + '<a class="btn-link btn-paper" href="' + R.getAmazonPaperLink(buy) + '" target="_blank" rel="sponsored noopener">📖 ' + (w.amazonAsin ? '紙の本' : 'Amazonで探す') + '</a>'
     + '</div>';
   const cover = w.coverImg
     ? '<img src="' + esc(w.coverImg) + '" alt="' + esc(w.title) + '">'
@@ -426,7 +431,7 @@ function buildWorkPage(key, w, list, ctx) {
     + '<p class="book-more"><a href="/' + key + '/">' + A.name + 'の歴代受賞作をすべて見る →</a></p></section>');
   const audible = sec('Audibleで聴く');
   if (audible && audible.text) parts.push('<section class="book-section book-audible" id="audible"><h2>『' + esc(w.title) + '』をAudibleで聴く</h2>' + blockMd(audible.text)
-    + (meta.audibleAsin ? '<p class="book-more"><a href="' + R.getAmazonAudibleLink(buy) + '" target="_blank" rel="noopener">Audible版『' + esc(w.title) + '』をAmazonで見る →</a></p>' : '') + '</section>');
+    + (meta.audibleAsin ? '<p class="book-more"><a href="' + R.getAmazonAudibleLink(buy) + '" target="_blank" rel="sponsored noopener">Audible版『' + esc(w.title) + '』をAmazonで見る →</a></p>' : '') + '</section>');
   const mentioned = sec('こんなところでも紹介されています');
   if (mentioned && mentioned.text) parts.push('<section class="book-section book-mentioned"><h2>こんなところでも紹介されています</h2>' + blockMd(mentioned.text) + '</section>');
   parts.push('<p class="aw-source">' + A.source.what + 'は<a href="' + A.source.url + '" target="_blank" rel="noopener">' + A.source.name + '</a>によります。感想のまとめは' + esc(meta.researched || '') + 'に確認したものです。</p>');
@@ -459,10 +464,10 @@ function buildNomineePage(key, n, ctx) {
   const crumbs = [{ label: 'ホーム', url: '/' }, { label: A.name + ' 歴代受賞作', url: '/' + key + '/' }, { label: n.title, url }];
   const buy = { title: n.title, author: n.author, kindleAsin: n.kindleAsin, amazonAsin: n.amazonAsin, audibleAsin: meta.audibleAsin, audible: !!meta.audibleAsin };
   const btns = '<div class="buy-buttons">'
-    + (n.noKindle ? '' : '<a class="btn-link btn-kindle" href="' + R.getAmazonKindleLink(buy) + '" target="_blank" rel="noopener">📱 Kindle版</a>')
-    + '<a class="btn-link btn-rakuten" href="' + R.getRakutenLink(n.title, n.author, null) + '" target="_blank" rel="noopener">🔴 楽天ブックス</a>'
-    + (meta.audibleAsin ? '<a class="btn-link btn-audible" href="' + R.getAmazonAudibleLink(buy) + '" target="_blank" rel="noopener">🎧 Audible版</a>' : '')
-    + '<a class="btn-link btn-paper" href="' + R.getAmazonPaperLink(buy) + '" target="_blank" rel="noopener">📖 ' + (n.amazonAsin ? '紙の本' : 'Amazonで探す') + '</a>'
+    + (n.noKindle ? '' : '<a class="btn-link btn-kindle" href="' + R.getAmazonKindleLink(buy) + '" target="_blank" rel="sponsored noopener">📱 Kindle版</a>')
+    + '<a class="btn-link btn-rakuten" href="' + R.getRakutenLink(n.title, n.author, null) + '" target="_blank" rel="sponsored noopener">🔴 楽天ブックス</a>'
+    + (meta.audibleAsin ? '<a class="btn-link btn-audible" href="' + R.getAmazonAudibleLink(buy) + '" target="_blank" rel="sponsored noopener">🎧 Audible版</a>' : '')
+    + '<a class="btn-link btn-paper" href="' + R.getAmazonPaperLink(buy) + '" target="_blank" rel="sponsored noopener">📖 ' + (n.amazonAsin ? '紙の本' : 'Amazonで探す') + '</a>'
     + '</div>';
   const cover = n.coverImg ? '<img src="' + esc(n.coverImg) + '" alt="' + esc(n.title) + '">' : '<div class="book-cover-ph"><span>' + esc(n.title) + '</span></div>';
   const winPage = y => { const w = winners.find(x => +x.kai === y); return w ? (hasWorkPage(key, w, ctx.ROOT) ? workPageUrl(key, w) : '/' + key + '/#k' + workSlug(w)) : '/' + key + '/'; };
@@ -540,7 +545,7 @@ function crossRefs(ROOT) {
 
 function buildGroupPage(gkey, ctx) {
   const G = GROUPS[gkey];
-  const { esc, headHTML, pageShell, breadcrumbHTML, breadcrumbJsonLd, SITE, BOOKS, hasBookPage, bookPageUrl } = ctx;
+  const { esc, headHTML, pageShell, breadcrumbHTML, breadcrumbJsonLd, SITE, BOOKS, hasBookPage, bookPageUrl, R } = ctx;
   const keys = Object.keys(AWARDS).filter(k => AWARDS[k].group === gkey);
   const lists = Object.fromEntries(keys.map(k => [k, loadArray(path.join(ctx.ROOT, AWARDS[k].file), AWARDS[k].varName)]));
   const cv = u => (u || '').replace(/zoom=\d/, 'zoom=1');
@@ -550,7 +555,7 @@ function buildGroupPage(gkey, ctx) {
     const top = Math.max(...L.map(w => w.kai));
     const lw = L.filter(w => w.kai === top)[0];
     const first = L.reduce((a, b) => (b.kai < a.kai ? b : a));
-    return `<section class="hub-panel"><h2><a href="/${k}/">${A.name}</a></h2><p class="hub-who">${esc(A.kana)}</p><a class="hub-latest" href="${href(k, lw)}">${lw.coverImg ? `<img src="${esc(cv(lw.coverImg))}" alt="『${esc(lw.title)}』の表紙">` : `<span class="hub-ph"><span>${esc(lw.title)}</span></span>`}<span class="hub-latest-txt"><span class="hub-latest-label">第${lw.kai}回（${lw.half}年）</span><span class="hub-latest-title">${esc(lw.title)}</span><span class="hub-latest-author">${esc(lw.author)}</span></span></a><p class="hub-count">第${first.kai}回〜第${top}回　受賞${L.length}作</p><p class="hub-main"><a href="/${k}/">${A.name}の一覧を見る →</a></p></section>`;
+    return `<section class="hub-panel"><h2><a href="/${k}/">${A.name}</a></h2><p class="hub-who">${esc(A.kana)}</p><a class="hub-latest" href="${href(k, lw)}">${lw.coverImg ? `<img src="${esc(cv(lw.coverImg))}" alt="『${esc(lw.title)}』の表紙">` : `<span class="hub-ph"><span>${esc(lw.title)}</span></span>`}<span class="hub-latest-txt"><span class="hub-latest-label">第${lw.kai}回（${lw.half}年）</span><span class="hub-latest-title">${esc(lw.title)}</span><span class="hub-latest-author">${esc(lw.author)}</span></span></a><div class="aw-btns hub-btns">${buyBtnsHTML(lw, R)}</div><p class="hub-count">第${first.kai}回〜第${top}回　受賞${L.length}作</p><p class="hub-main"><a href="/${k}/">${A.name}の一覧を見る →</a></p></section>`;
   }).join('');
   // 2つ以上の賞に選ばれた作品：このグループの賞どうし、またはほかの賞（本屋大賞・直木賞など）と重なるもの
   const multi = [];
@@ -560,14 +565,20 @@ function buildGroupPage(gkey, ctx) {
     let link = href(k, w);
     if (w.also) link = otherHref(w.also[0], ctx.ROOT);
     if (w.honya) { const b = BOOKS.find(b => b.year === w.honya.year && b.rank === w.honya.rank); if (b) { labels.push(b.year + '年本屋大賞 ' + (b.rank === 1 ? '大賞' : b.rank + '位')); link = hasBookPage(b) ? bookPageUrl(b) : '/year/' + b.year + '/#r' + b.rank; } }
-    multi.push({ w, labels, link, y: parseInt(w.half, 10) });
+    multi.push({ k, w, labels, link, y: parseInt(w.half, 10) });
   }));
   const seen = new Set();
   const multiList = multi.sort((a, b) => b.y - a.y).filter(m => { const t = m.w.title.normalize('NFKC'); if (seen.has(t)) return false; seen.add(t); return true; });
-  const multiHTML = multiList.length ? `<section class="aw-both" id="multi">
-  <h2>2つ以上の賞に選ばれたミステリー</h2>
-  <p>選ぶ人も基準も違う賞で、どちらにも選ばれた作品です。迷ったときの一冊目に。</p>
-  <ul>${multiList.map(m => `<li><a href="${m.link}">『${esc(m.w.title)}』${esc(m.w.author)}</a>：${m.labels.map(esc).join('／')}</li>`).join('')}</ul>
+  // カードは賞の一覧と同じもの。作品ページが別の賞の側にあるときは、そこへの「あらすじ・感想」を足す
+  const multiCard = m => {
+    const html = awardCardHTML(m.w, m.k, Object.assign({}, ctx, { showAward: true }));
+    return m.link.includes('#') || html.includes('class="aw-more"') ? html : html.replace('<div class="card-foot">', `<div class="card-foot"><a class="aw-more" href="${m.link}">あらすじ・感想を見る →</a>`);
+  };
+  const three = multiList.filter(m => m.labels.length >= 3);
+  const multiHTML = multiList.length ? `<section class="aw-decade" id="multi">
+  <h2>2つ以上の賞に選ばれたミステリー <span>${multiList.length}作</span></h2>
+  <p class="multi-lead">選ぶ人も基準も違う賞で、どちらにも選ばれた作品です（本屋大賞はノミネートを含みます）。${three.length ? `なかでも3つの賞に名前が挙がったのは、${three.map(m => `<a href="${m.link}">『${esc(m.w.title)}』</a>`).join('')}です。迷ったら、ここから選んでみてください。` : '迷ったら、ここから選んでみてください。'}</p>
+  <div class="book-grid">${multiList.map(multiCard).join('\n')}</div>
 </section>` : '';
   const head = headHTML({ title: G.title, description: G.description, canonical: SITE + '/' + G.slug + '/', ogTitle: G.h1 });
   const crumbs = [{ label: 'ホーム', url: '/' }, { label: G.name, url: '/' + G.slug + '/' }];
@@ -576,6 +587,7 @@ function buildGroupPage(gkey, ctx) {
   <p class="page-lead">${G.lead}</p>
 </div>
 <main class="main aw-main">
+<h2 class="hub-h2">最新の受賞作</h2>
 <div class="hub-grid hub-grid-3">${panels}</div>
 ${multiHTML}
 <section class="aw-about">
@@ -590,11 +602,12 @@ ${multiHTML}
     <div class="site-title"><a href="/${G.slug}/">${G.name} <span>歴代受賞作ガイド</span></a></div>
   </div>
 </header>`;
-  const html = pageShell({ header, head, breadcrumb: breadcrumbHTML(crumbs), jsonLd: breadcrumbJsonLd(crumbs), body });
+  const itemList = { '@context': 'https://schema.org', '@type': 'ItemList', name: '2つ以上の賞に選ばれたミステリー', itemListElement: multiList.map((m, i) => ({ '@type': 'ListItem', position: i + 1, name: m.w.title, url: SITE + m.link })) };
+  const html = pageShell({ header, head, breadcrumb: breadcrumbHTML(crumbs), jsonLd: breadcrumbJsonLd(crumbs), extraJsonLd: itemList, body });
   fs.mkdirSync(path.join(ctx.ROOT, G.slug), { recursive: true });
   fs.writeFileSync(path.join(ctx.ROOT, G.slug, 'index.html'), html);
   console.log(G.slug + '/: ' + keys.length + '賞、2つ以上の賞 ' + multiList.length + '作');
   return SITE + '/' + G.slug + '/';
 }
 
-module.exports = { GROUPS, buildGroupPage,  AWARDS, buildAwardPage, buildWorkPages, crossRefs, awardCardHTML, loadArray };
+module.exports = { GROUPS, buildGroupPage,  AWARDS, buildAwardPage, buildWorkPages, crossRefs, awardCardHTML, loadArray, alsoOf, awardLabel, hasWorkPage, workPageUrl, workSlug };

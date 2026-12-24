@@ -15,7 +15,9 @@ let GENRE_INFO = { urls: [], counts: {} };
 const ROOT = __dirname;
 const SITE = 'https://books.soranoshita.com';
 // CSSのキャッシュ対策。ビルドごとに変わるクエリを付ける(GitHub PagesのCDNが10分ほど古いCSSを返すため)
-const CSS_VER = Date.now().toString(36);
+// CSSの中身から決める。中身が同じなら、どのパソコンで何度組み立てても同じ値になる（2026-12-24）
+const sha = s => require('crypto').createHash('sha1').update(s).digest('hex');
+const CSS_VER = sha(fs.readFileSync(path.join(__dirname, 'assets/style.css'), 'utf8').replace(/\r\n/g, '\n')).slice(0, 8);
 
 // --- data.js の読み込み ---
 const dataSrc = fs.readFileSync(path.join(ROOT, 'data.js'), 'utf8');
@@ -153,7 +155,7 @@ function yearPagerHTML(year) {
   const prev = prevYear >= MIN_YEAR
     ? `<a href="/year/${prevYear}/">← ${prevYear}年</a>`
     : `<span class="disabled">← ${prevYear}年</span>`;
-  const next = nextYear <= MAX_YEAR
+  const next = nextYear <= (UPCOMING ? UPCOMING.year : MAX_YEAR)
     ? `<a href="/year/${nextYear}/">${nextYear}年 →</a>`
     : `<span class="disabled">${nextYear}年 →</span>`;
   return `<div class="year-pager">${prev}${next}</div>`;
@@ -206,7 +208,7 @@ function buildYearPage(year) {
   <p class="page-lead">${winner ? `大賞は「${esc(winner.title)}」（${esc(winner.author)}）。` : ''}ノミネート・部門賞を含む${count}作品を掲載しています。</p>
 </div>
 ${yearNavHTML(year)}
-${blogCrosslinkHTML(year)}
+${blogCrosslinkHTML(year)}${upcomingNoteHTML(year)}
 <main class="main">
   <div class="book-grid">${cardsHTML}</div>
 </main>
@@ -232,6 +234,68 @@ ${yearNavHTML(year)}`;
     extraJsonLd: itemListJsonLd,
     body,
   });
+}
+
+// --- 次の年の本屋大賞（ノミネート発表前） ---
+// data.js にその年の作品を足すと、自動で通常の年度ページに置き換わる（2026-12-24）。
+// 日程と対象は本屋大賞公式サイトの実施要項で確認する。
+const UPCOMING_DATA = {
+  year: 2027, checked: '2026年12月24日',
+  target: '2025年12月1日〜2026年11月30日に刊行された日本の小説',
+  rows: [
+    ['一次投票', '2026年12月1日（火）〜2027年1月3日（日）'],
+    ['ノミネート作の発表', '<strong>2027年2月2日（火）</strong>'],
+    ['二次投票の締め切り', '2027年2月28日（日）'],
+    ['大賞の発表', '<strong>2027年4月7日（水）</strong>'],
+  ],
+};
+const UPCOMING = YEARS.includes(UPCOMING_DATA.year) ? null : UPCOMING_DATA;
+
+function buildUpcomingPage() {
+  const { year, checked, target, rows } = UPCOMING;
+  const from = MAX_YEAR - 4;
+  const by = {};
+  BOOKS.filter(b => b.year >= from && b.rank <= 10).forEach(b => (by[b.author] = by[b.author] || []).push(b));
+  const repeat = Object.entries(by).filter(([, l]) => l.length >= 2)
+    .map(([a, l]) => [a, l.sort((x, y) => y.year - x.year)])
+    .sort((x, y) => y[1].length - x[1].length || y[1][0].year - x[1][0].year);
+  const url = b => hasBookPage(b) ? bookPageUrl(b) : `/year/${b.year}/#r${b.rank}`;
+  const winners = BOOKS.filter(b => b.rank === 1 && b.year >= from).sort((a, b) => b.year - a.year);
+  const head = headHTML({
+    title: `${year}年本屋大賞はいつ？ノミネート発表は2月2日、大賞発表は4月7日｜文学賞ガイド`,
+    description: `${year}年本屋大賞の日程です。ノミネート作の発表は2月2日（火）、大賞の発表は4月7日（水）。対象になる本の期間と、直近5年で2回以上ノミネートされた作家の一覧も。発表後はこのページにノミネート作を載せます。`,
+    canonical: `${SITE}/year/${year}/`,
+    ogTitle: `${year}年本屋大賞はいつ？日程とノミネート作｜文学賞ガイド`,
+  });
+  const crumbs = [{ label: 'ホーム', url: '/' }, { label: `${year}年`, url: `/year/${year}/` }];
+  const body = `<div class="page-h1">
+  <h1>${year}年本屋大賞の日程とノミネート作</h1>
+  <p class="page-lead">ノミネート作の発表は${year}年2月2日（火）、大賞の発表は4月7日（水）です。発表されたら、このページにノミネート作を載せます。</p>
+</div>
+${yearNavHTML(0)}
+<main class="main aw-main">
+<section class="book-section">
+  <h2>発表までの日程</h2>
+  <div class="table-wrap"><table><tbody>${rows.map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>
+  <p>対象になるのは、${target}です。一次投票で票を集めた作品がノミネートされ、二次投票で大賞が決まります。</p>
+</section>
+<section class="aw-both">
+  <h2>直近5年で2回以上ノミネートされた作家</h2>
+  <p>${from}〜${MAX_YEAR}年の10位までを数えました。${year}年の予想ではなく、これまでの記録です。</p>
+  <ul>${repeat.map(([a, l]) => `<li><strong>${esc(a)}</strong>（${l.length}回）：${l.map(b => `<a href="${url(b)}">『${esc(b.title)}』</a>${b.year}年${b.rank === 1 ? '大賞' : b.rank + '位'}`).join('、')}</li>`).join('')}</ul>
+</section>
+<section class="aw-decade">
+  <h2>直近5年の大賞</h2>
+  <div class="book-grid">${winners.map(b => R.cardHTML(b, { detailUrl: hasBookPage(b) ? bookPageUrl(b) : '' })).join('')}</div>
+</section>
+<p class="aw-source">日程と対象は、<a href="https://www.hontai.or.jp/about/" target="_blank" rel="noopener">本屋大賞公式サイトの実施要項</a>で確かめました（${checked}）。変わることがあるので、最新の情報は公式サイトをご覧ください。</p>
+</main>
+<div class="year-pager"><a href="/year/${year - 1}/">← ${year - 1}年</a><span class="disabled">${year + 1}年 →</span></div>`;
+  return pageShell({ head, breadcrumb: breadcrumbHTML(crumbs), jsonLd: breadcrumbJsonLd(crumbs), body });
+}
+function upcomingNoteHTML(year) {
+  if (!UPCOMING || year !== UPCOMING.year - 1) return '';
+  return `<div class="blog-crosslink">📅 次の${UPCOMING.year}年本屋大賞は、2月2日にノミネート作、4月7日に大賞が発表されます → <a href="/year/${UPCOMING.year}/">日程を見る</a></div>`;
 }
 
 // --- 作品ページ（段階2） ---
@@ -324,12 +388,12 @@ function blockMd(text) {
 }
 
 function buyButtonsHTML(b) {
-  const audible = b.audible ? '<a class="btn-link btn-audible" href="' + R.getAmazonAudibleLink(b) + '" target="_blank" rel="noopener">🎧 Audible版</a>' : '';
+  const audible = b.audible ? '<a class="btn-link btn-audible" href="' + R.getAmazonAudibleLink(b) + '" target="_blank" rel="sponsored noopener">🎧 Audible版</a>' : '';
   return '<div class="buy-buttons">'
-    + '<a class="btn-link btn-kindle" href="' + R.getAmazonKindleLink(b) + '" target="_blank" rel="noopener">📱 Kindle版</a>'
-    + '<a class="btn-link btn-rakuten" href="' + R.getRakutenLink(b.title, b.author, b) + '" target="_blank" rel="noopener">🔴 楽天ブックス</a>'
+    + '<a class="btn-link btn-kindle" href="' + R.getAmazonKindleLink(b) + '" target="_blank" rel="sponsored noopener">📱 Kindle版</a>'
+    + '<a class="btn-link btn-rakuten" href="' + R.getRakutenLink(b.title, b.author, b) + '" target="_blank" rel="sponsored noopener">🔴 楽天ブックス</a>'
     + audible
-    + '<a class="btn-link btn-paper" href="' + R.getAmazonPaperLink(b) + '" target="_blank" rel="noopener">📖 紙の本</a>'
+    + '<a class="btn-link btn-paper" href="' + R.getAmazonPaperLink(b) + '" target="_blank" rel="sponsored noopener">📖 紙の本</a>'
     + '</div>';
 }
 
@@ -414,7 +478,7 @@ function buildBookPage(b) {
   // Audible版とナレーター(末尾近くに独立した節。SEOと「あの声の人」の引っかかり用。2026-09-16 シゲ指示)
   if (audible && audible.text) {
     parts.push('<section class="book-section book-audible" id="audible"><h2>『' + esc(b.title) + '』をAudibleで聴く</h2>' + blockMd(audible.text)
-      + (b.audible ? '<p class="book-more"><a href="' + R.getAmazonAudibleLink(b) + '" target="_blank" rel="noopener">Audible版『' + esc(b.title) + '』をAmazonで見る →</a></p>' : '')
+      + (b.audible ? '<p class="book-more"><a href="' + R.getAmazonAudibleLink(b) + '" target="_blank" rel="sponsored noopener">Audible版『' + esc(b.title) + '』をAmazonで見る →</a></p>' : '')
       + '</section>');
   }
 
@@ -624,9 +688,22 @@ const AWARD_URLS = [];
 
 // --- sitemap.xml ---
 
+// 更新日は、中身が変わったページだけ今日にする（2026-12-24）。以前は組み立てるたびに全ページが今日になっていた。
+// 組み立てる前のページと見比べる。CSSの版とリンクのrelの違いは、中身の変更に数えない。
+const pageFile = u => path.join(ROOT, u.slice(SITE.length), 'index.html');
+const pageHash = u => { const f = pageFile(u); return fs.existsSync(f) ? sha(fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n').replace(/style\.css\?v=[^"]*/g, 'style.css').replace(/rel="sponsored noopener"/g, 'rel="noopener"')) : ''; };
+const OLD_PAGES = new Map();
+function snapshotPages() {
+  const f = path.join(ROOT, 'sitemap.xml');
+  if (!fs.existsSync(f)) return;
+  for (const m of fs.readFileSync(f, 'utf8').matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)) OLD_PAGES.set(m[1], { date: m[2], hash: pageHash(m[1]) });
+}
+
 function buildSitemap() {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); // 日本時間
+  const lastmod = u => { const o = OLD_PAGES.get(u); return o && o.hash === pageHash(u) ? o.date : today; };
   const urls = [`${SITE}/`];
+  if (UPCOMING) urls.push(`${SITE}/year/${UPCOMING.year}/`);
   YEARS.forEach(y => urls.push(`${SITE}/year/${y}/`));
   GENRE_INFO.urls.forEach(u => urls.push(u));
   BOOKS.filter(hasBookPage).forEach(b => urls.push(SITE + bookPageUrl(b)));
@@ -634,7 +711,7 @@ function buildSitemap() {
 
   const body = urls.map(u => `  <url>
     <loc>${u}</loc>
-    <lastmod>${today}</lastmod>
+    <lastmod>${lastmod(u)}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>${u === `${SITE}/` ? '1.0' : '0.7'}</priority>
   </url>`).join('\n');
@@ -651,6 +728,7 @@ ${body}
 // --- 実行 ---
 
 function main() {
+  snapshotPages();
   const XREF = AW.crossRefs(ROOT);
   BOOKS.forEach(b => { const x = XREF[b.year + '-' + b.rank]; if (x) b.otherAwards = x; });
   fs.mkdirSync(path.join(ROOT, 'year'), { recursive: true });
@@ -659,6 +737,11 @@ function main() {
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'index.html'), buildYearPage(y));
   });
+  if (UPCOMING) {
+    const dir = path.join(ROOT, 'year', String(UPCOMING.year));
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'index.html'), buildUpcomingPage());
+  }
   console.log('year/: ' + YEARS.length + 'ページ生成');
 
 
