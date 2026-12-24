@@ -567,11 +567,20 @@ function buildGroupPage(gkey, ctx) {
     if (w.honya) { const b = BOOKS.find(b => b.year === w.honya.year && b.rank === w.honya.rank); if (b) { labels.push(b.year + '年本屋大賞 ' + (b.rank === 1 ? '大賞' : b.rank + '位')); link = hasBookPage(b) ? bookPageUrl(b) : '/year/' + b.year + '/#r' + b.rank; } }
     multi.push({ k, w, labels, link, y: parseInt(w.half, 10) });
   }));
-  const seen = new Set();
-  const multiList = multi.sort((a, b) => b.y - a.y).filter(m => { const t = m.w.title.normalize('NFKC'); if (seen.has(t)) return false; seen.add(t); return true; });
+  // 同じ作品がこのグループの2つの賞に入っていることがあるので、1件にまとめて賞の名前を合算する
+  const seen = new Map();
+  const multiList = multi.sort((a, b) => b.y - a.y).filter(m => {
+    const t = m.w.title.normalize('NFKC');
+    const first = seen.get(t);
+    if (first) { m.labels.forEach(l => { if (!first.labels.includes(l)) { first.labels.push(l); if (l.startsWith(AWARDS[m.k].name + ' ')) first.extra.push({ label: l, href: '/' + m.k + '/#k' + workSlug(m.w) }); } }); return false; }
+    m.extra = [];
+    seen.set(t, m);
+    return true;
+  });
   // カードは賞の一覧と同じもの。作品ページが別の賞の側にあるときは、そこへの「あらすじ・感想」を足す
   const multiCard = m => {
-    const html = awardCardHTML(m.w, m.k, Object.assign({}, ctx, { showAward: true }));
+    const html = awardCardHTML(m.w, m.k, Object.assign({}, ctx, { showAward: true }))
+      .replace('<div class="tag-container">', '<div class="tag-container">' + m.extra.map(x => `<a class="genre-badge aw-honya-badge" href="${x.href}">${x.label}</a>`).join(''));
     return m.link.includes('#') || html.includes('class="aw-more"') ? html : html.replace('<div class="card-foot">', `<div class="card-foot"><a class="aw-more" href="${m.link}">あらすじ・感想を見る →</a>`);
   };
   const three = multiList.filter(m => m.labels.length >= 3);
