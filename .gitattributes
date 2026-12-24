@@ -1,0 +1,3 @@
+# 公開する中身（git archive）に含めないもの
+.github export-ignore
+.gitattributes export-ignore
