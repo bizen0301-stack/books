@@ -433,7 +433,7 @@ function buildWorkPage(key, w, list, ctx) {
     + '<h1>' + esc(w.title) + '</h1>'
     + '<div class="book-meta">' + esc(w.author) + ' 著' + (w.pub ? '　／　' + esc(w.pub) : '') + '</div>'
     + (w.note ? '<p class="book-synopsis">' + esc(w.note) + '</p>' : '')
-    + btns + '</div></div>');
+    + btns + R.BUY_NOTE + '</div></div>');
   parts.push(NX.nextHTML(url, esc));
   [['あらすじ（ネタバレなし）'], ['読者の受け止め方'], ['分かれる点'], ['著者が語っていること'], ['文庫と単行本、前の作品'], ['運営者の視点', 'book-owner']].forEach(([name, cls]) => {
     const x = sec(name);
@@ -495,7 +495,7 @@ function buildNomineePage(key, n, ctx) {
     + '<h1>' + esc(n.title) + '</h1>'
     + '<div class="book-meta">' + esc(n.author) + ' 著' + (n.pub ? '　／　' + esc(n.pub) : '') + '</div>'
     + (n.note ? '<p class="book-synopsis">' + esc(n.note) + '</p>' : '')
-    + btns + '</div></div>');
+    + btns + R.BUY_NOTE + '</div></div>');
   parts.push(NX.nextHTML(url, esc));
   [['読者の受け止め方'], ['分かれる点'], ['著者が語っていること']].forEach(([name]) => {
     const x = sec(name);

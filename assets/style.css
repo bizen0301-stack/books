@@ -235,6 +235,7 @@ footer{background:var(--ink);color:rgba(255,255,255,.4);padding:2rem;text-align:
 .book-synopsis{font-size:13.5px;color:var(--ink-2);line-height:1.9;margin-bottom:1.25rem;}
 .buy-buttons{display:flex;flex-wrap:wrap;gap:8px;}
 .buy-buttons .btn-link{flex:1 1 140px;padding:10px 8px;font-size:12.5px;}
+.buy-note{margin-top:.6rem;font-size:13px;line-height:1.7;color:var(--ink-2);}
 .book-section{margin:2.25rem 0;padding-top:1.5rem;border-top:1px solid var(--border);}
 .book-section h2{font-family:'Noto Serif JP',serif;font-size:1.15rem;margin-bottom:1rem;color:var(--ink);}
 .book-section p{font-size:14px;line-height:1.95;color:var(--ink-2);margin-bottom:1rem;}

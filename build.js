@@ -479,7 +479,7 @@ function buildBookPage(b) {
     + '<h1>' + esc(b.title) + '</h1>'
     + '<div class="book-meta">' + esc(b.author) + ' 著' + (b.genre ? '　／　<a href="/genre/' + genreSlug + '/">' + esc(b.genre) + '</a>' : '') + (b.media ? '　／　🎬 ' + esc(b.media) : '') + '</div>'
     + (b.synopsis ? '<p class="book-synopsis">' + esc(b.synopsis) + '</p>' : '')
-    + buyButtonsHTML(b)
+    + buyButtonsHTML(b) + R.BUY_NOTE
     + '</div></div>');
   parts.push(NX.nextHTML(url, esc));
 
