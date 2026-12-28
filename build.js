@@ -56,7 +56,7 @@ const AFFILIATE_DISCLOSURE = `<div class="affiliate">
   Amazonのアソシエイトとして、文学賞ガイドは適格販売により収入を得ています。
 </div>`;
 
-const FOOTER = `<footer>© 2026 文学賞ガイド（本屋大賞・直木賞・芥川賞・山本周五郎賞・ミステリーの賞・マンガ大賞）</footer>`;
+const FOOTER = `<footer>© 2026 文学賞ガイド（本屋大賞・直木賞・芥川賞・山本周五郎賞・ミステリーの賞・マンガ大賞）<nav class="footer-links" aria-label="サイトの案内"><a href="https://soranoshita.com/privacy-policy/">プライバシーポリシー</a><a href="https://soranoshita.com/%e3%81%8a%e5%95%8f%e3%81%84%e5%90%88%e3%82%8f%e3%81%9b/">お問い合わせ</a></nav></footer>`;
 
 function esc(s) {
   return String(s == null ? '' : s)
@@ -729,7 +729,7 @@ const AWARD_URLS = [];
 // 更新日は、中身が変わったページだけ今日にする（2026-12-24）。以前は組み立てるたびに全ページが今日になっていた。
 // 組み立てる前のページと見比べる。CSSの版とリンクのrelの違いは、中身の変更に数えない。
 const pageFile = u => path.join(ROOT, u.slice(SITE.length), 'index.html');
-const pageHash = u => { const f = pageFile(u); return fs.existsSync(f) ? sha(fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n').replace(/style\.css\?v=[^"]*/g, 'style.css').replace(/rel="sponsored noopener"/g, 'rel="noopener"')) : ''; };
+const pageHash = u => { const f = pageFile(u); return fs.existsSync(f) ? sha(fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n').replace(/style\.css\?v=[^"]*/g, 'style.css').replace(/rel="sponsored noopener"/g, 'rel="noopener"').replace(/<nav class="footer-links"[\s\S]*?<\/nav>/, '')) : ''; };
 const OLD_PAGES = new Map();
 function snapshotPages() {
   const f = path.join(ROOT, 'sitemap.xml');

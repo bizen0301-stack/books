@@ -106,6 +106,8 @@ AWARDS.manga = {
   fullName: 'マンガ大賞',
   kana: '「いちばん人に薦めたい」マンガを選ぶ賞',
   lead: 'マンガ大賞は、書店員をはじめとするマンガ好きの有志が選考員になり、2008年から毎年選ばれている賞です。前の年に出た単行本のうち、最大8巻までの作品が対象で、「いま、いちばん人に薦めたいマンガ」を選びます。',
+  // 巻数で選ぶブログ記事。一覧ページと、記事に出てくる大賞作の年のページからつなぐ（2026-12-29）
+  volumesPost: 'https://soranoshita.com/2026/10/05/manga-taisho-kanketsu/',
   source: { url: 'https://www.mangataisho.com/archives/', name: 'マンガ大賞公式サイトの「過去のマンガ大賞・ノミネート作品」', what: '受賞作・年' },
   listNote: 'Kindle版・紙の本のボタンは、どれも第1巻につながります。',
   yearNamed: true,
@@ -295,6 +297,7 @@ ${nomHTML}
   <p>${A.lead}このページでは、受賞作を新しい順に年代ごとに並べています${none ? `（受賞作なしの回が${none}回あります）` : ''}。${A.listNote}</p>
 </section>
 ${A.blog ? '<div class="blog-crosslink">📖 ブログ「あの空の下」に、本屋大賞と直木賞・芥川賞の両方に選ばれた12作を紹介した記事があります → <a href="https://soranoshita.com/2026/09/25/honya-taisho-naoki-akutagawa/">読む</a></div>' : ''}
+${A.volumesPost ? '<div class="blog-crosslink">📖 いま何巻まで出ているか、完結しているかで選びたいときは、ブログ「あの空の下」の記事もどうぞ → <a href="' + A.volumesPost + '">歴代の大賞作を巻数で選ぶ</a></div>' : ''}
 <p class="aw-source">${A.source.what}は、<a href="${A.source.url}" target="_blank" rel="noopener">${A.source.name}</a>で確かめました（${A.checkedOn || ctx.checkedOn}）。Kindle版の有無は同じ日にAmazonで確認したもので、変わることがあります。</p>
 </main>`;
 
@@ -446,7 +449,8 @@ function buildWorkPage(key, w, list, ctx) {
   const li = x => '<li><a href="' + link(x) + '">' + esc(x.title) + '</a> — ' + esc(x.author) + '（' + (A.yearNamed ? x.half + '年' : '第' + x.kai + '回') + '）</li>';
   if (same.length) parts.push('<section class="book-section"><h2>同じ回の' + A.name + '受賞作</h2><ul class="book-list">' + same.map(li).join('') + '</ul></section>');
   parts.push('<section class="book-section"><h2>' + (A.yearNamed ? '前後の年の' : '前後の回の') + A.name + '受賞作</h2><ul class="book-list">' + near.map(li).join('') + '</ul>'
-    + '<p class="book-more"><a href="/' + key + '/">' + A.name + 'の歴代受賞作をすべて見る →</a></p></section>');
+    + '<p class="book-more"><a href="/' + key + '/">' + A.name + 'の歴代受賞作をすべて見る →</a></p>'
+    + (A.volumesPost ? '<p>いま何巻まで出ているか、完結しているかで選びたいときは、ブログの<a href="' + A.volumesPost + '">歴代の大賞作を巻数で分けた記事</a>もどうぞ。</p>' : '') + '</section>');
   const audible = sec('Audibleで聴く');
   if (audible && audible.text) parts.push('<section class="book-section book-audible" id="audible"><h2>『' + esc(w.title) + '』をAudibleで聴く</h2>' + blockMd(audible.text)
     + (meta.audibleAsin ? '<p class="book-more"><a href="' + R.getAmazonAudibleLink(buy) + '" target="_blank" rel="sponsored noopener">Audible版『' + esc(w.title) + '』をAmazonで見る →</a></p>' : '') + '</section>');

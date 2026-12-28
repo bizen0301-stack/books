@@ -121,6 +121,9 @@ a.cover-wrap{cursor:pointer}
 .no-res{text-align:center;padding:5rem 1rem;color:var(--ink-3);font-size:14px;grid-column:1/-1;}
 .affiliate{max-width:1140px;margin:0 auto;padding:2rem 1.5rem 1rem;font-size:13px;color:var(--ink-2);border-top:1px solid var(--border);text-align:center;line-height:1.7;}
 footer{background:var(--ink);color:rgba(255,255,255,.4);padding:2rem;text-align:center;font-size:11px;letter-spacing:.05em;margin-top:4rem}
+.footer-links{margin-top:.6rem;}
+.footer-links a{display:inline-block;padding:.5rem .7rem;color:rgba(255,255,255,.65);text-decoration:none;}
+.footer-links a:hover{text-decoration:underline;}
 
 /* ここから: 年度ページ・ジャンルページ・全作品インデックス用（個別ページ生成 段階1で追加） */
 
