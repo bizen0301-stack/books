@@ -9,6 +9,7 @@ const fs = require('fs');
 const path = require('path');
 
 const NX = require('./next.js');
+const GB = require('./gbooks.js');
 function loadArray(file, name) {
   const src = fs.readFileSync(file, 'utf8');
   const box = {};
@@ -431,7 +432,7 @@ function buildWorkPage(key, w, list, ctx) {
     ? '<img src="' + esc(w.coverImg) + '" alt="' + esc(w.title) + '">'
     : '<div class="book-cover-ph"><span>' + esc(w.title) + '</span></div>';
   const parts = [];
-  parts.push('<div class="book-hero"><div class="book-cover">' + cover + '</div><div class="book-info">'
+  parts.push('<div class="book-hero"><div class="book-cover">' + cover + GB.googleBooksLinkHTML(w.coverImg, w.isbn) + '</div><div class="book-info">'
     + '<div class="book-award"><a href="/' + key + '/#k' + workSlug(w) + '">' + (A.yearNamed ? esc(awardLabel(A, w)) + ' 大賞' : A.name + ' ' + esc(round)) + '</a>' + alsoOf(key, w, ctx.ROOT).map(x => '　／　<a href="' + x.href + '">' + esc(x.label) + '</a>受賞').join('') + '</div>'
     + '<h1>' + esc(w.title) + '</h1>'
     + '<div class="book-meta">' + esc(w.author) + ' 著' + (w.pub ? '　／　' + esc(w.pub) : '') + '</div>'
@@ -494,7 +495,7 @@ function buildNomineePage(key, n, ctx) {
   const cover = n.coverImg ? '<img src="' + esc(n.coverImg) + '" alt="' + esc(n.title) + '">' : '<div class="book-cover-ph"><span>' + esc(n.title) + '</span></div>';
   const winPage = y => { const w = winners.find(x => +x.kai === y); return w ? (hasWorkPage(key, w, ctx.ROOT) ? workPageUrl(key, w) : '/' + key + '/#k' + workSlug(w)) : '/' + key + '/'; };
   const parts = [];
-  parts.push('<div class="book-hero"><div class="book-cover">' + cover + '</div><div class="book-info">'
+  parts.push('<div class="book-hero"><div class="book-cover">' + cover + GB.googleBooksLinkHTML(n.coverImg, n.isbn) + '</div><div class="book-info">'
     + '<div class="book-award">' + hist.map(x => '<a href="' + winPage(x.year) + '#nominees">' + A.name + x.year + ' ' + x.rank + '位</a>').join('　／　') + '（ノミネート）</div>'
     + '<h1>' + esc(n.title) + '</h1>'
     + '<div class="book-meta">' + esc(n.author) + ' 著' + (n.pub ? '　／　' + esc(n.pub) : '') + '</div>'

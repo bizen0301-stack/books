@@ -11,6 +11,7 @@ const R = require('./render.js');
 const AW = require('./awards.js');
 const GN = require('./genres.js');
 const NX = require('./next.js');
+const GB = require('./gbooks.js');
 let GENRE_INFO = { urls: [], counts: {} };
 
 const ROOT = __dirname;
@@ -56,7 +57,8 @@ const AFFILIATE_DISCLOSURE = `<div class="affiliate">
   Amazonのアソシエイトとして、文学賞ガイドは適格販売により収入を得ています。
 </div>`;
 
-const FOOTER = `<footer>© 2026 文学賞ガイド（本屋大賞・直木賞・芥川賞・山本周五郎賞・ミステリーの賞・マンガ大賞）<nav class="footer-links" aria-label="サイトの案内"><a href="https://soranoshita.com/privacy-policy/">プライバシーポリシー</a><a href="https://soranoshita.com/%e3%81%8a%e5%95%8f%e3%81%84%e5%90%88%e3%82%8f%e3%81%9b/">お問い合わせ</a></nav></footer>`;
+// 表紙に使っている Google Books の表示。画像は公式の案内にあるものをそのまま使う（https://developers.google.com/books/branding）
+const FOOTER = `<div class="cover-credit"><span>本の表紙（一部を除く）</span><a href="https://books.google.com/" target="_blank" rel="noopener"><img src="https://books.google.com/googlebooks/images/poweredby.png" width="62" height="30" alt="Powered by Google" loading="lazy"></a></div><footer>© 2026 文学賞ガイド（本屋大賞・直木賞・芥川賞・山本周五郎賞・ミステリーの賞・マンガ大賞）<nav class="footer-links" aria-label="サイトの案内"><a href="https://soranoshita.com/privacy-policy/">プライバシーポリシー</a><a href="https://soranoshita.com/%e3%81%8a%e5%95%8f%e3%81%84%e5%90%88%e3%82%8f%e3%81%9b/">お問い合わせ</a></nav></footer>`;
 
 function esc(s) {
   return String(s == null ? '' : s)
@@ -473,7 +475,7 @@ function buildBookPage(b) {
 
   const parts = [];
   parts.push('<div class="book-hero">'
-    + '<div class="book-cover">' + coverHTML + '</div>'
+    + '<div class="book-cover">' + coverHTML + GB.googleBooksLinkHTML(cover, b.isbn) + '</div>'
     + '<div class="book-info">'
     + '<div class="book-award"><a href="/year/' + b.year + '/">' + b.year + '年本屋大賞</a> ' + esc(label) + (b.otherAwards ? b.otherAwards.map(x => '　／　<a href="' + x.href + '">' + esc(x.label) + '</a>受賞').join('') : '') + '</div>'
     + '<h1>' + esc(b.title) + '</h1>'
@@ -729,7 +731,7 @@ const AWARD_URLS = [];
 // 更新日は、中身が変わったページだけ今日にする（2026-12-24）。以前は組み立てるたびに全ページが今日になっていた。
 // 組み立てる前のページと見比べる。CSSの版とリンクのrelの違いは、中身の変更に数えない。
 const pageFile = u => path.join(ROOT, u.slice(SITE.length), 'index.html');
-const pageHash = u => { const f = pageFile(u); return fs.existsSync(f) ? sha(fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n').replace(/style\.css\?v=[^"]*/g, 'style.css').replace(/rel="sponsored noopener"/g, 'rel="noopener"').replace(/<nav class="footer-links"[\s\S]*?<\/nav>/, '')) : ''; };
+const pageHash = u => { const f = pageFile(u); return fs.existsSync(f) ? sha(fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n').replace(/style\.css\?v=[^"]*/g, 'style.css').replace(/rel="sponsored noopener"/g, 'rel="noopener"').replace(/<nav class="footer-links"[\s\S]*?<\/nav>/, '').replace(/<div class="cover-credit">[\s\S]*?<\/div>/, '').replace(/<a class="gbooks-link"[\s\S]*?<\/a>/, '')) : ''; };
 const OLD_PAGES = new Map();
 function snapshotPages() {
   const f = path.join(ROOT, 'sitemap.xml');
