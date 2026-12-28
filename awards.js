@@ -412,7 +412,7 @@ function buildWorkPage(key, w, list, ctx) {
   const round = A.yearNamed ? String(w.half) : '第' + w.kai + '回（' + halfLabel(w.half) + '）';
   const head = headHTML({
     title: w.title + '（' + w.author + '）あらすじ・感想｜' + (A.yearNamed ? awardLabel(A, w) + (A.nominees ? ' 大賞・ノミネート作' : ' 大賞') : A.name + ' ' + round) + '｜文学賞ガイド',
-    description: (A.yearNamed ? awardLabel(A, w) + ' 大賞' : A.name + round + '受賞作') + '『' + w.title + '』（' + w.author + '）。あらすじ、読者の受け止め方、分かれる点' + (A.nominees && loadNominees(key, ctx.ROOT).some(n => n.year === +w.kai) ? '。同じ年のノミネート作の順位も' : '') + '。Kindle・楽天ブックスへのリンク付き。',
+    description: meta.description || (A.yearNamed ? awardLabel(A, w) + ' 大賞' : A.name + round + '受賞作') + '『' + w.title + '』（' + w.author + '）。あらすじ、読者の受け止め方、分かれる点' + (A.nominees && loadNominees(key, ctx.ROOT).some(n => n.year === +w.kai) ? '。同じ年のノミネート作の順位も' : '') + '。Kindle・楽天ブックスへのリンク付き。',
     canonical: SITE + url,
     ogTitle: w.title + '｜' + awardLabel(A, w),
   });
