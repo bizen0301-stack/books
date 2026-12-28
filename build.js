@@ -184,16 +184,49 @@ function yearNavHTML(currentYear, { onIndex = false } = {}) {
 
 // --- 年度ページ ---
 
+// 公式サイトで確かめた結果の詳細（得点・発表日・投票数）。ある年だけ、順位表とリードに出す
+const YEAR_RESULTS = {
+  2026: {
+    points: { 1: '452', 2: '419.5', 3: '404.5', 4: '372', 5: '335', 6: '321', 7: '229.5', 8: '226.5', 9: '164', 10: '131' },
+    announced: '2026年4月9日', voters: '二次投票には345書店の書店員470人が参加しました。',
+    source: 'https://www.hontai.or.jp/history/hontai2026.html', checked: '2026年12月28日',
+  },
+};
+
+// 年度ページの上に置く順位表。順位と購入先を、カードまで下がらなくても見られるようにする（2026-12-28）
+function yearRankTableHTML(year, books) {
+  const res = YEAR_RESULTS[year];
+  const rows = books.map(b => {
+    const url = hasBookPage(b) ? bookPageUrl(b) : '#r' + b.rank;
+    const pt = res ? `<td class="yr-pt">${res.points[b.rank] ? res.points[b.rank] + '点' : '—'}</td>` : '';
+    return `<tr${b.rank === 1 ? ' class="yr-top"' : ''}><td class="nom-rank">${rankLabel(b.rank)}</td><td><a class="yr-title" href="${url}">${esc(b.title)}</a><br><span class="nom-author">${esc(b.author)}</span></td>${pt}<td class="yr-buy"><div>${miniBuyHTML(b)}</div></td></tr>`;
+  }).join('');
+  return `<section class="yr-rank" id="ranking">
+  <h2>${year}年本屋大賞の順位</h2>
+  <div class="table-wrap"><table class="nom-table"><thead><tr><th>順位</th><th>作品・著者</th>${res ? '<th class="yr-pt">得点</th>' : ''}<th>買う</th></tr></thead><tbody>${rows}</tbody></table></div>
+  ${res ? `<p class="yr-src">${res.voters}順位と得点は<a href="${res.source}" target="_blank" rel="noopener">本屋大賞公式サイト</a>で確かめました（${res.checked}）。</p>` : ''}
+</section>`;
+}
+
+// 表や棚に置く小さな購入リンク。Kindle版は商品ページが分かっている作品だけに出す
+function miniBuyHTML(b) {
+  return (b.kindleAsin ? `<a class="btn-link btn-kindle" href="${R.getAmazonKindleLink(b)}" target="_blank" rel="sponsored noopener">Kindle版</a>` : '')
+    + `<a class="btn-link btn-paper" href="${R.getAmazonPaperLink(b)}" target="_blank" rel="sponsored noopener">${b.amazonAsin ? '紙の本' : 'Amazonで探す'}</a>`
+    + `<a class="btn-link btn-rakuten" href="${R.getRakutenLink(b.title, b.author, b)}" target="_blank" rel="sponsored noopener">楽天</a>`;
+}
+
 function buildYearPage(year) {
   const books = BOOKS.filter(b => b.year === year).sort((a, b) => a.rank - b.rank);
   const winner = books.find(b => b.rank === 1);
   const count = books.length;
+  const res = YEAR_RESULTS[year];
+  const nominated = books.filter(b => b.rank <= 10).length;
 
   const head = headHTML({
-    title: `${year}年本屋大賞 全${count}作品 受賞・ノミネート一覧｜文学賞ガイド`,
-    description: `${year}年本屋大賞の受賞作${winner ? '「' + winner.title + '」' : ''}を含む、全${count}作品のあらすじ・ジャンル・映像化情報をまとめました。Amazon・Kindle・楽天ブックスからすぐ購入できます。`,
+    title: res ? `${year}年本屋大賞の順位一覧｜大賞『${winner.title}』とノミネート全${nominated}作｜文学賞ガイド` : `${year}年本屋大賞 全${count}作品 受賞・ノミネート一覧｜文学賞ガイド`,
+    description: res ? `${year}年本屋大賞の大賞は${winner.author}『${winner.title}』。ノミネート${nominated}作の順位と得点、翻訳小説部門・発掘部門の作品、あらすじ、Kindle版の有無を一覧にしました。` : `${year}年本屋大賞の受賞作${winner ? '「' + winner.title + '」' : ''}を含む、全${count}作品のあらすじ・ジャンル・映像化情報をまとめました。Amazon・Kindle・楽天ブックスからすぐ購入できます。`,
     canonical: `${SITE}/year/${year}/`,
-    ogTitle: `${year}年本屋大賞 全${count}作品｜文学賞ガイド`,
+    ogTitle: res ? `${year}年本屋大賞の順位一覧｜大賞『${winner.title}』` : `${year}年本屋大賞 全${count}作品｜文学賞ガイド`,
   });
 
   const breadcrumbItems = [
@@ -204,12 +237,15 @@ function buildYearPage(year) {
   const cardsHTML = books.map(b => R.cardHTML(b, { id: `r${b.rank}`, detailUrl: hasBookPage(b) ? bookPageUrl(b) : '' })).join('');
 
   const body = `<div class="page-h1">
-  <h1>${year}年本屋大賞 全${count}作品</h1>
-  <p class="page-lead">${winner ? `大賞は「${esc(winner.title)}」（${esc(winner.author)}）。` : ''}ノミネート・部門賞を含む${count}作品を掲載しています。</p>
+  <h1>${res ? `${year}年本屋大賞の順位とノミネート全${nominated}作` : `${year}年本屋大賞 全${count}作品`}</h1>
+  <p class="page-lead">${res ? `${res.announced}に発表された大賞は、${esc(winner.author)}『${esc(winner.title)}』。翻訳小説部門と発掘部門の作品も載せています。` : ''}${res ? '' : winner ? `大賞は「${esc(winner.title)}」（${esc(winner.author)}）。` : ''}${res ? '' : `ノミネート・部門賞を含む${count}作品を掲載しています。`}</p>
 </div>
 ${yearNavHTML(year)}
-${blogCrosslinkHTML(year)}${upcomingNoteHTML(year)}
+${upcomingNoteHTML(year)}
 <main class="main">
+${yearRankTableHTML(year, books)}
+${blogCrosslinkHTML(year)}
+  <h2 class="yr-h2">あらすじを読んで選ぶ</h2>
   <div class="book-grid">${cardsHTML}</div>
 </main>
 ${yearPagerHTML(year)}
@@ -639,14 +675,14 @@ function hubHTML() {
   const h1 = BOOKS.find(b => b.year === MAX_YEAR && b.rank === 1);
   const half = h => { const m = String(h).match(/^(\d{4})(上|下)$/); return m ? `${m[1]}年${m[2]}半期` : h; };
   const latestHTML = (img, label, title, author, href) => `<a class="hub-latest" href="${href}">${img ? `<img src="${esc(img)}" alt="『${esc(title)}』の表紙">` : `<span class="hub-ph"><span>${esc(title)}</span></span>`}<span class="hub-latest-txt"><span class="hub-latest-label">${label}</span><span class="hub-latest-title">${esc(title)}</span><span class="hub-latest-author">${esc(author)}</span></span></a>`;
-  const panel = (name, who, latest, count, href, sub) => `<section class="hub-panel"><h2><a href="${href}">${name}</a></h2><p class="hub-who">${who}</p>${latest}<p class="hub-count">${count}</p><p class="hub-main"><a href="${href}">${name}の一覧を見る →</a></p><p class="hub-sub">${sub}</p></section>`;
+  const panel = (name, who, latest, count, href, sub, book) => `<section class="hub-panel"><h2><a href="${href}">${name}</a></h2><p class="hub-who">${who}</p>${latest}<div class="mini-buy">${miniBuyHTML(book)}</div><p class="hub-count">${count}</p><p class="hub-main"><a href="${href}">${name}の一覧を見る →</a></p><p class="hub-sub">${sub}</p></section>`;
   const nl = latestOf(N)[0], al = latestOf(A)[0], yl = latestOf(Y)[0];
   const decadeLinks = key => [2020, 2010, 2000].map(d => `<a href="/${key}/#d${d}">${d}年代</a>`).join('');
   const panels = [
-    panel('本屋大賞', '書店員が選ぶ', latestHTML(cv(h1.coverImg), `${h1.year}年 大賞`, h1.title, h1.author, hasBookPage(h1) ? bookPageUrl(h1) : `/year/${h1.year}/`), `2004年〜${MAX_YEAR}年　全${BOOKS.length}作（ノミネートを含む）`, '#honya', '年別：' + YEARS.slice(0, 3).map(y => `<a href="/year/${y}/">${y}</a>`).join('') + '…'),
-    panel('直木賞', '作家が選ぶ・エンタメ小説', latestHTML(cv(nl.coverImg), `第${nl.kai}回（${half(nl.half)}）`, nl.title, nl.author, `/naoki/#k${nl.kai}`), `第1回〜第${nl.kai}回　受賞${N.filter(w => w.title).length}作`, '/naoki/', '年代別：' + decadeLinks('naoki') + '…'),
-    panel('芥川賞', '作家が選ぶ・純文学の新人', latestHTML(cv(al.coverImg), `第${al.kai}回（${half(al.half)}）`, al.title, al.author, `/akutagawa/#k${al.kai}`), `第1回〜第${al.kai}回　受賞${A.filter(w => w.title).length}作`, '/akutagawa/', '年代別：' + decadeLinks('akutagawa') + '…'),
-    panel('山本周五郎賞', '作家が選ぶ・物語の面白さ', latestHTML(cv(yl.coverImg), `第${yl.kai}回（${yl.half}年）`, yl.title, yl.author, `/yamamoto/#k${yl.kai}`), `第1回〜第${yl.kai}回　受賞${Y.filter(w => w.title).length}作`, '/yamamoto/', '年代別：' + decadeLinks('yamamoto') + '…'),
+    panel('本屋大賞', '書店員が選ぶ', latestHTML(cv(h1.coverImg), `${h1.year}年 大賞`, h1.title, h1.author, hasBookPage(h1) ? bookPageUrl(h1) : `/year/${h1.year}/`), `2004年〜${MAX_YEAR}年　全${BOOKS.length}作（ノミネートを含む）`, '#honya', '年別：' + YEARS.slice(0, 3).map(y => `<a href="/year/${y}/">${y}</a>`).join('') + '…', h1),
+    panel('直木賞', '作家が選ぶ・エンタメ小説', latestHTML(cv(nl.coverImg), `第${nl.kai}回（${half(nl.half)}）`, nl.title, nl.author, `/naoki/#k${nl.kai}`), `第1回〜第${nl.kai}回　受賞${N.filter(w => w.title).length}作`, '/naoki/', '年代別：' + decadeLinks('naoki') + '…', nl),
+    panel('芥川賞', '作家が選ぶ・純文学の新人', latestHTML(cv(al.coverImg), `第${al.kai}回（${half(al.half)}）`, al.title, al.author, `/akutagawa/#k${al.kai}`), `第1回〜第${al.kai}回　受賞${A.filter(w => w.title).length}作`, '/akutagawa/', '年代別：' + decadeLinks('akutagawa') + '…', al),
+    panel('山本周五郎賞', '作家が選ぶ・物語の面白さ', latestHTML(cv(yl.coverImg), `第${yl.kai}回（${yl.half}年）`, yl.title, yl.author, `/yamamoto/#k${yl.kai}`), `第1回〜第${yl.kai}回　受賞${Y.filter(w => w.title).length}作`, '/yamamoto/', '年代別：' + decadeLinks('yamamoto') + '…', yl),
   ].join('');
   const genres = GN.GENRES.map(g => `<a class="genre-tile" href="/genre/${g.slug}/"><span class="gt-name">${g.label}</span><span class="gt-desc">${g.desc}</span><span class="gt-count">${GENRE_INFO.counts[g.slug] || 0}冊</span></a>`).join('');
   const na = b => (b.otherAwards || []).filter(x => /^\/(naoki|akutagawa)\//.test(x.href));
@@ -747,7 +783,7 @@ function main() {
 
   buildBookPages();
   // ジャンルページは3つの賞をまたいで作る（genres.js、2026-09-25）。otherAwards を付けたあとに作る
-  GENRE_INFO = GN.buildGenrePages({ esc, headHTML, pageShell, breadcrumbHTML, breadcrumbJsonLd, R, SITE, BOOKS, hasBookPage, bookPageUrl, ROOT });
+  GENRE_INFO = GN.buildGenrePages({ esc, headHTML, pageShell, breadcrumbHTML, breadcrumbJsonLd, R, SITE, BOOKS, hasBookPage, bookPageUrl, miniBuyHTML, ROOT });
   const AWCTX = { esc, headHTML, pageShell, breadcrumbHTML, breadcrumbJsonLd, R, SITE, BOOKS, hasBookPage, bookPageUrl, ROOT, parseContent, blockMd, checkedOn: '2026年9月24日' };
   AWARD_URLS.push(...Object.keys(AW.AWARDS).map(k => AW.buildAwardPage(k, AWCTX)));
   Object.keys(AW.AWARDS).forEach(k => AWARD_URLS.push(...AW.buildWorkPages(k, AWCTX)));

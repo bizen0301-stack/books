@@ -451,3 +451,39 @@ body{overflow-anchor:none;}
 .multi-a{display:block;font-size:10.5px;color:var(--ink-3)}
 .multi-ph{display:flex;align-items:center;justify-content:center;height:100%;padding:8px;font-family:'Noto Serif JP',serif;font-size:12px;font-weight:700;text-align:center}
 @media(max-width:640px){.multi-strip{padding:0 1rem}}
+
+/* 購入先を上のほうで見せる（2026-12-28）：下層ページの帯を低くし、順位表と棚に小さな購入リンクを置く */
+header:not(.hub-hero){padding:1.3rem 0 1.1rem}
+header:not(.hub-hero) .hdr-kana{margin-bottom:.35rem}
+header:not(.hub-hero) .site-title{font-size:clamp(1.05rem,2.4vw,1.35rem)}
+.mini-buy{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 .9rem}
+.mini-buy .btn-link,.yr-buy .btn-link{flex:0 0 auto;padding:6px 10px;font-size:11.5px;white-space:nowrap}
+.multi-item{flex:0 0 118px;display:flex;flex-direction:column}
+.multi-item>a{flex:1 0 auto}
+.multi-item .mini-buy{margin:8px 0 0;gap:5px}
+.multi-row .multi-item .btn-link{flex:1 1 100%;color:#111;padding:7px 4px}
+.multi-row .multi-item .btn-paper{flex:1 1 60px;color:var(--ink-2)}
+.multi-row .multi-item .btn-rakuten{flex:1 1 40px;color:#fff}
+.yr-rank{margin-bottom:1.8rem}
+.yr-rank h2,.yr-h2{font-family:'Noto Serif JP',serif;font-size:1.25rem;margin-bottom:.7rem}
+.yr-h2{margin-top:2rem}
+.yr-rank .table-wrap{overflow-x:auto}
+.yr-rank table{border-collapse:collapse;width:100%;font-size:13px}
+.yr-rank th,.yr-rank td{border-bottom:1px solid var(--border-2);padding:8px 10px;text-align:left;vertical-align:middle;line-height:1.5}
+.yr-rank th{font-size:11.5px;color:var(--ink-3);white-space:nowrap}
+.yr-rank .yr-top td{background:var(--gold-light)}
+.yr-title{font-weight:700;font-size:14px;color:var(--ink)}
+.yr-title:hover{color:var(--red)}
+.yr-rank .yr-pt{white-space:nowrap;text-align:right;color:var(--ink-2)}
+.yr-buy{width:1%}
+.yr-buy>div{display:flex;gap:6px;justify-content:flex-start}
+.yr-src{font-size:12px;color:var(--ink-3);margin-top:.6rem;line-height:1.8}
+.yr-src a{color:var(--ink-2)}
+.many-buy{white-space:nowrap;font-size:12px;font-weight:700}
+@media(max-width:640px){
+  header:not(.hub-hero){padding:1rem 0 .8rem}
+  .yr-rank th,.yr-rank td{padding:8px 5px}
+  .yr-buy>div{flex-direction:column;gap:5px}
+  .yr-buy .btn-link{padding:7px 10px}
+  .yr-buy .btn-kindle~.btn-rakuten{display:none} /* 行が高くなりすぎるので。楽天は下のカードにある */
+}

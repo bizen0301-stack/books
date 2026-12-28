@@ -262,7 +262,7 @@ function buildAwardPage(key, ctx) {
     const many = entries.filter(v => !v.some(x => x.rank === 1) && v.length >= 3)
       .map(v => ({ n: v[v.length - 1].n, v }))
       .sort((a, b) => b.v.length - a.v.length || b.v[b.v.length - 1].year - a.v[a.v.length - 1].year);
-    const manyHTML = many.map(({ n, v }) => '<li>『' + esc(n.title) + '』' + esc(n.author) + '：' + v.map(x => x.year + '年' + x.rank + '位').join('、') + '（' + v.length + '回）</li>').join('');
+    const manyHTML = many.map(({ n, v }) => { const pg = nomPageFor(key, n.title, ctx.ROOT); const t = '『' + esc(n.title) + '』' + esc(n.author); return '<li>' + (pg ? '<a href="' + pg + '">' + t + '</a>' : t) + '：' + v.map(x => x.year + '年' + x.rank + '位').join('、') + '（' + v.length + '回）' + '　<a class="many-buy" href="' + R.getAmazonKindleLink({ title: n.title, author: n.author }) + '" target="_blank" rel="sponsored noopener">Kindle版を探す</a></li>'; }).join('');
     nomHTML = '<section class="aw-both" id="nominees">'
       + '<h2>年ごとのノミネート作</h2>'
       + '<p>' + A.name + 'では、一次選考で票を集めた10作ほどが二次選考にノミネートされ、そのなかから大賞が選ばれます。' + years[years.length - 1] + '〜' + years[0] + '年のノミネート作は全' + noms.length + '作。年ごとの順位は、各年の大賞作のページに載せています。</p>'
