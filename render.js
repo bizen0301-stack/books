@@ -21,7 +21,7 @@
   
   const AMAZON_TAG = 'soranoshita-books-22';
   // 作品ページの購入ボタンのすぐ下に出す一文（本屋大賞は build.js、ほかの賞は awards.js から使う）
-  const BUY_NOTE = '<p class="buy-note">本のリンクから購入されると、紹介料が入ることがあります。</p>';
+  const BUY_NOTE = '<p class="buy-note">本のリンクから買ってもらえると、少しだけ紹介料が入ります。</p>';
   const RAKUTEN_TAG = '1baffa53.9767f76d.1baffa54.f4870c64';
 
   // ジャンルの日本語名 → URLスラッグ。後から日本語名を変えてもURLは変わらない。
