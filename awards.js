@@ -331,7 +331,7 @@ function buyBtnsHTML(w, R) {
   };
   return [
     w.kindleAsin ? `<a class="btn-link btn-kindle" href="${R.getAmazonKindleLink(buy)}" target="_blank" rel="sponsored noopener">📱 Kindle版</a>` : '',
-    `<a class="btn-link btn-paper" href="${R.getAmazonPaperLink(buy)}" target="_blank" rel="sponsored noopener">📖 ${w.amazonAsin ? '紙の本' : 'Amazonで探す'}</a>`,
+    `<a class="btn-link btn-paper" href="${R.getAmazonPaperLink(buy)}" target="_blank" rel="sponsored noopener">📖 ${w.amazonAsin ? (w.paperLabel || '紙の本') : 'Amazonで探す'}</a>`,
     `<a class="btn-link btn-rakuten" href="${R.getRakutenLink(w.title, w.author, null)}" target="_blank" rel="sponsored noopener">🔴 楽天ブックス</a>`,
   ].join('');
 }
@@ -422,7 +422,7 @@ function buildWorkPage(key, w, list, ctx) {
     + (w.kindleAsin ? '<a class="btn-link btn-kindle" href="' + R.getAmazonKindleLink(buy) + '" target="_blank" rel="sponsored noopener">📱 Kindle版</a>' : '')
     + '<a class="btn-link btn-rakuten" href="' + R.getRakutenLink(w.title, w.author, null) + '" target="_blank" rel="sponsored noopener">🔴 楽天ブックス</a>'
     + (meta.audibleAsin ? '<a class="btn-link btn-audible" href="' + R.getAmazonAudibleLink(buy) + '" target="_blank" rel="sponsored noopener">🎧 Audible版</a>' : '')
-    + '<a class="btn-link btn-paper" href="' + R.getAmazonPaperLink(buy) + '" target="_blank" rel="sponsored noopener">📖 ' + (w.amazonAsin ? '紙の本' : 'Amazonで探す') + '</a>'
+    + '<a class="btn-link btn-paper" href="' + R.getAmazonPaperLink(buy) + '" target="_blank" rel="sponsored noopener">📖 ' + (w.amazonAsin ? (w.paperLabel || '紙の本') : 'Amazonで探す') + '</a>'
     + '</div>';
   const cover = w.coverImg
     ? '<img src="' + esc(w.coverImg) + '" alt="' + esc(w.title) + '">'
@@ -485,7 +485,7 @@ function buildNomineePage(key, n, ctx) {
     + (n.noKindle ? '' : '<a class="btn-link btn-kindle" href="' + R.getAmazonKindleLink(buy) + '" target="_blank" rel="sponsored noopener">📱 Kindle版</a>')
     + '<a class="btn-link btn-rakuten" href="' + R.getRakutenLink(n.title, n.author, null) + '" target="_blank" rel="sponsored noopener">🔴 楽天ブックス</a>'
     + (meta.audibleAsin ? '<a class="btn-link btn-audible" href="' + R.getAmazonAudibleLink(buy) + '" target="_blank" rel="sponsored noopener">🎧 Audible版</a>' : '')
-    + '<a class="btn-link btn-paper" href="' + R.getAmazonPaperLink(buy) + '" target="_blank" rel="sponsored noopener">📖 ' + (n.amazonAsin ? '紙の本' : 'Amazonで探す') + '</a>'
+    + '<a class="btn-link btn-paper" href="' + R.getAmazonPaperLink(buy) + '" target="_blank" rel="sponsored noopener">📖 ' + (n.amazonAsin ? (n.paperLabel || '紙の本') : 'Amazonで探す') + '</a>'
     + '</div>';
   const cover = n.coverImg ? '<img src="' + esc(n.coverImg) + '" alt="' + esc(n.title) + '">' : '<div class="book-cover-ph"><span>' + esc(n.title) + '</span></div>';
   const winPage = y => { const w = winners.find(x => +x.kai === y); return w ? (hasWorkPage(key, w, ctx.ROOT) ? workPageUrl(key, w) : '/' + key + '/#k' + workSlug(w)) : '/' + key + '/'; };
