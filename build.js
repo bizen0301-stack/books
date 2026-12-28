@@ -317,7 +317,7 @@ ${yearNavHTML(0)}
 </section>
 <section class="aw-both">
   <h2>直近5年で2回以上ノミネートされた作家</h2>
-  <p>${from}〜${MAX_YEAR}年の10位までを数えました。${year}年の予想ではなく、これまでの記録です。</p>
+  <p>${from}〜${MAX_YEAR}年の10位までを数えました。${year}年の予想ではなく、これまでの記録です。対象期間の新刊から選んだ予想は、<a href="https://soranoshita.com/2026/12/28/honya-taisho-2027-yosou/">2027年本屋大賞のノミネート予想10冊</a>（ブログ）に書きました。</p>
   <ul>${repeat.map(([a, l]) => `<li><strong>${esc(a)}</strong>（${l.length}回）：${l.map(b => `<a href="${url(b)}">『${esc(b.title)}』</a>${b.year}年${b.rank === 1 ? '大賞' : b.rank + '位'}`).join('、')}</li>`).join('')}</ul>
 </section>
 <section class="aw-decade">
