@@ -26,6 +26,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          fetch-depth: 0 # 変わったページを調べるため
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
@@ -44,3 +45,10 @@ jobs:
             --commit-hash "$GITHUB_SHA" \
             --commit-message "$(git log -1 --pretty=%s | head -c 200 | iconv -c -f utf-8 -t utf-8)"
           curl -fsS -o /dev/null --retry 5 --retry-delay 5 https://books.soranoshita.com/
+      # 変わったページだけを Bing などへ知らせる（IndexNow）。失敗しても公開は成功のままにする
+      - name: 検索エンジンへ更新を知らせる
+        if: github.event_name == 'push'
+        continue-on-error: true
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: node indexnow.js "$BEFORE" "$GITHUB_SHA"

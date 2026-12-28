@@ -487,3 +487,16 @@ header:not(.hub-hero) .site-title{font-size:clamp(1.05rem,2.4vw,1.35rem)}
   .yr-buy .btn-link{padding:7px 10px}
   .yr-buy .btn-kindle~.btn-rakuten{display:none} /* 行が高くなりすぎるので。楽天は下のカードにある */
 }
+
+/* 作品ページの「次に読む本」（2026-12-28） */
+.next-read{margin:1.4rem 0 1.8rem;padding-top:1.1rem;border-top:1px solid var(--border-2)}
+.next-read h2{font-family:'Noto Serif JP',serif;font-size:1.05rem;margin-bottom:.8rem}
+.next-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.next-row a{display:grid;grid-template-columns:62px minmax(0,1fr);column-gap:10px;align-content:start;text-decoration:none;color:var(--ink)}
+.next-img{grid-row:1 / span 4;width:62px;height:90px;border:1px solid var(--border);background:var(--paper-2);overflow:hidden}
+.next-img img{width:100%;height:100%;object-fit:cover;display:block}
+.next-t{font-size:13px;font-weight:700;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.next-row a:hover .next-t{color:var(--red)}
+.next-a,.next-l{font-size:11.5px;color:var(--ink-2);line-height:1.5}
+.next-l b{color:var(--gold)}
+@media(max-width:860px){.next-row{grid-template-columns:repeat(2,minmax(0,1fr))}}

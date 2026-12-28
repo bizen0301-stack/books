@@ -8,6 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 
+const NX = require('./next.js');
 function loadArray(file, name) {
   const src = fs.readFileSync(file, 'utf8');
   const box = {};
@@ -385,6 +386,22 @@ function alsoOf(key, w, ROOT) {
   return out;
 }
 
+// 「次に読む本」（next.js）の候補。作品ページのある受賞作とノミネート作
+function nextItems(ROOT) {
+  const out = [];
+  Object.entries(AWARDS).forEach(([key, A]) => {
+    loadArray(path.join(ROOT, A.file), A.varName).filter(w => hasWorkPage(key, w, ROOT)).forEach(w => out.push({
+      url: workPageUrl(key, w), title: w.title, author: w.author, cover: w.coverImg, group: key, year: parseInt(w.half, 10), genre: w.genre, top: true,
+      label: awardLabel(A, w) + (A.yearNamed ? ' 大賞' : ''),
+    }));
+    if (A.nominees) nomineePages(key, ROOT).forEach(n => out.push({
+      url: nomPageUrl(key, n), title: n.title, author: n.author, cover: n.coverImg, group: key, year: +n.year, genre: n.genre, top: false,
+      label: A.name + n.year + ' ' + n.rank + '位',
+    }));
+  });
+  return out;
+}
+
 function buildWorkPage(key, w, list, ctx) {
   const A = AWARDS[key];
   const { esc, headHTML, pageShell, breadcrumbHTML, breadcrumbJsonLd, R, SITE, parseContent, blockMd } = ctx;
@@ -417,7 +434,8 @@ function buildWorkPage(key, w, list, ctx) {
     + '<div class="book-meta">' + esc(w.author) + ' 著' + (w.pub ? '　／　' + esc(w.pub) : '') + '</div>'
     + (w.note ? '<p class="book-synopsis">' + esc(w.note) + '</p>' : '')
     + btns + '</div></div>');
-  [['読者の受け止め方'], ['分かれる点'], ['著者が語っていること'], ['運営者の視点', 'book-owner']].forEach(([name, cls]) => {
+  parts.push(NX.nextHTML(url, esc));
+  [['あらすじ（ネタバレなし）'], ['読者の受け止め方'], ['分かれる点'], ['著者が語っていること'], ['文庫と単行本、前の作品'], ['運営者の視点', 'book-owner']].forEach(([name, cls]) => {
     const x = sec(name);
     if (x && x.text) parts.push('<section class="book-section' + (cls ? ' ' + cls : '') + '"><h2>' + name + '</h2>' + blockMd(x.text) + '</section>');
   });
@@ -478,6 +496,7 @@ function buildNomineePage(key, n, ctx) {
     + '<div class="book-meta">' + esc(n.author) + ' 著' + (n.pub ? '　／　' + esc(n.pub) : '') + '</div>'
     + (n.note ? '<p class="book-synopsis">' + esc(n.note) + '</p>' : '')
     + btns + '</div></div>');
+  parts.push(NX.nextHTML(url, esc));
   [['読者の受け止め方'], ['分かれる点'], ['著者が語っていること']].forEach(([name]) => {
     const x = sec(name);
     if (x && x.text) parts.push('<section class="book-section"><h2>' + name + '</h2>' + blockMd(x.text) + '</section>');
@@ -619,4 +638,4 @@ ${multiHTML}
   return SITE + '/' + G.slug + '/';
 }
 
-module.exports = { GROUPS, buildGroupPage,  AWARDS, buildAwardPage, buildWorkPages, crossRefs, awardCardHTML, loadArray, alsoOf, awardLabel, hasWorkPage, workPageUrl, workSlug };
+module.exports = { nextItems, GROUPS, buildGroupPage,  AWARDS, buildAwardPage, buildWorkPages, crossRefs, awardCardHTML, loadArray, alsoOf, awardLabel, hasWorkPage, workPageUrl, workSlug };

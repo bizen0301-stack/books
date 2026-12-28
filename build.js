@@ -10,6 +10,7 @@ const path = require('path');
 const R = require('./render.js');
 const AW = require('./awards.js');
 const GN = require('./genres.js');
+const NX = require('./next.js');
 let GENRE_INFO = { urls: [], counts: {} };
 
 const ROOT = __dirname;
@@ -480,6 +481,7 @@ function buildBookPage(b) {
     + (b.synopsis ? '<p class="book-synopsis">' + esc(b.synopsis) + '</p>' : '')
     + buyButtonsHTML(b)
     + '</div></div>');
+  parts.push(NX.nextHTML(url, esc));
 
   if (reception) {
     parts.push('<section class="book-section"><h2>読者の受け止め方</h2>' + blockMd(reception.text) + '</section>');
@@ -781,6 +783,10 @@ function main() {
   console.log('year/: ' + YEARS.length + 'ページ生成');
 
 
+  NX.setPool(BOOKS.filter(hasBookPage).map(b => ({
+    url: bookPageUrl(b), title: b.title, author: b.author, cover: R.coverUrlFor(b), group: 'honya', year: b.year, genre: b.genre, top: b.rank === 1,
+    label: b.year + '年本屋大賞 ' + rankLabel(b.rank),
+  })).concat(AW.nextItems(ROOT)));
   buildBookPages();
   // ジャンルページは3つの賞をまたいで作る（genres.js、2026-09-25）。otherAwards を付けたあとに作る
   GENRE_INFO = GN.buildGenrePages({ esc, headHTML, pageShell, breadcrumbHTML, breadcrumbJsonLd, R, SITE, BOOKS, hasBookPage, bookPageUrl, miniBuyHTML, ROOT });
